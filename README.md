@@ -22,6 +22,21 @@ Optional: copy `.env.example` to `.env` to change the database password, server 
 EmergiCard stop with it. Keep an Ubuntu terminal open while you use the app. The containers start again by
 themselves (`restart: unless-stopped`) the next time Ubuntu runs.
 
+## Deploy on Vercel
+
+The static app in `web/public` is served by Vercel's CDN, and the sync API runs as one serverless
+function (`api/index.js`, which wraps the same Express app). `vercel.json` sets the rewrites and the
+security headers that nginx sets locally.
+
+1. Add a Postgres database to the Vercel project (Storage → Marketplace → **Neon**). It sets
+   `DATABASE_URL` for you. Tables are created automatically on the first request.
+2. Add an environment variable `SERVER_SECRET`: any long random string.
+3. Deploy: `vercel --prod` (or connect the GitHub repository in the Vercel dashboard).
+
+Vercel serves over HTTPS, so Web Crypto and the service worker also work on phones.
+Note: the login and recovery rate limits are kept in memory per function instance, so on Vercel they are
+looser than on a single server.
+
 ### Tests
 
 ```bash

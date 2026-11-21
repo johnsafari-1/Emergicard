@@ -1,0 +1,9 @@
+server/node_modules
+server/test
+server/Dockerfile
+web/test
+web/Dockerfile
+web/nginx.conf
+web/security-headers.inc
+docker-compose.yml
+.env

@@ -32,15 +32,20 @@ CREATE TABLE IF NOT EXISTS backups (
 );
 `;
 
-export async function createPgStore(connectionString) {
-  const pool = new pg.Pool({ connectionString, max: 10 });
+/**
+ * @param {string} connectionString
+ * @param {{ max?: number, retries?: number }} [opts] Serverless hosts (Vercel) use a
+ *   small pool and few retries; a long-running server can wait for the database.
+ */
+export async function createPgStore(connectionString, { max = 10, retries = 30 } = {}) {
+  const pool = new pg.Pool({ connectionString, max });
 
   for (let i = 1; ; i++) {
     try {
       await pool.query(SCHEMA);
       break;
     } catch (e) {
-      if (i >= 30) throw e;
+      if (i >= retries) throw e;
       console.log(`Waiting for database (${e.code || e.message})...`);
       await new Promise((r) => setTimeout(r, 1000));
     }
@@ -94,6 +99,8 @@ export async function createPgStore(connectionString) {
       await pool.query('DELETE FROM accounts WHERE id = $1', [id]);
     },
     async createSession(tokenHash, accountId, expiresAt) {
+      // Serverless functions do not keep timers running, so also clean up on sign-in.
+      if (Math.random() < 0.05) pool.query('DELETE FROM sessions WHERE expires_at < now()').catch(() => {});
       await pool.query('INSERT INTO sessions (token_hash, account_id, expires_at) VALUES ($1, $2, $3)', [tokenHash, accountId, expiresAt]);
     },
     async getSession(tokenHash) {

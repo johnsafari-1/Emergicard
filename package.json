@@ -1,0 +1,14 @@
+{
+  "name": "emergicard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EmergiCard: offline-first emergency medical information system. Root package used by the Vercel deployment.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.13.1"
+  }
+}
