@@ -1,0 +1,39 @@
+name: emergicard
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: emergicard
+      POSTGRES_USER: emergicard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emergicard-dev-only}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emergicard -d emergicard"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://emergicard:${POSTGRES_PASSWORD:-emergicard-dev-only}@db:5432/emergicard
+      SERVER_SECRET: ${SERVER_SECRET:-change-me-local-dev-secret-0123456789}
+      PORT: "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  dbdata:

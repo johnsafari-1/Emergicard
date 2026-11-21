@@ -1,0 +1,19 @@
+{
+  "name": "emergicard-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EmergiCard sync server: stores only encrypted profile backups and version vectors.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.13.1"
+  }
+}
